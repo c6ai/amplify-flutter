@@ -5,7 +5,7 @@ import 'dart:async';
 
 import 'package:amplify_auth_cognito/src/credentials/legacy_ios_cognito_keys.dart';
 import 'package:amplify_auth_cognito/src/credentials/secure_storage_extension.dart';
-import 'package:amplify_auth_cognito/src/native_auth_plugin.g.dart';
+import 'package:amplify_auth_cognito/src/native_auth_plugin.g.dart' as auth_cognito;
 import 'package:amplify_auth_cognito_dart/amplify_auth_cognito_dart.dart';
 // ignore: implementation_imports
 import 'package:amplify_auth_cognito_dart/src/credentials/legacy_credential_provider.dart';
@@ -273,7 +273,7 @@ class LegacyCredentialProviderIOS implements LegacyCredentialProvider {
   /// Gets the bundle ID.
   FutureOr<String> _getBundleId() {
     return _bundleIdMemoizer.runOnce(() {
-      final bridge = _stateMachine.expect<NativeAuthBridge>();
+      final bridge = _stateMachine.expect<auth_cognito.NativeAuthBridge>();
       return bridge.getBundleId();
     });
   }

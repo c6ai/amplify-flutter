@@ -93,3 +93,22 @@ class LegacyCredentialStoreData {
   String? refreshToken;
   String? idToken;
 }
+class CognitoUserPoolConfig {
+  String? poolId;
+}
+
+class LegacyDeviceDetails {
+  String? deviceKey;
+  String? deviceGroupKey;
+  String? devicePassword;
+  String? asfDeviceId;
+}
+
+@HostApi()
+abstract class LegacyCredentialApi {
+  @async
+  LegacyDeviceDetails? fetchLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
+
+  @async
+  void deleteLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
+}
