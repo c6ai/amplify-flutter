@@ -105,7 +105,7 @@ class LegacyDeviceDetails {
 }
 
 @HostApi()
-abstract class LegacyCredentialApi {
+abstract class LegacySecretHandler {
   @async
   LegacyDeviceDetails? fetchLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
 

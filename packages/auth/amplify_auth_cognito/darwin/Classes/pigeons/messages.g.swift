@@ -393,7 +393,7 @@ class NativeAuthBridgeSetup {
     }
   }
 }
-private class LegacyCredentialApiCodecReader: FlutterStandardReader {
+private class LegacySecretHandlerCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
       case 128:
@@ -406,7 +406,7 @@ private class LegacyCredentialApiCodecReader: FlutterStandardReader {
   }
 }
 
-private class LegacyCredentialApiCodecWriter: FlutterStandardWriter {
+private class LegacySecretHandlerCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
     if let value = value as? CognitoUserPoolConfig {
       super.writeByte(128)
@@ -420,33 +420,33 @@ private class LegacyCredentialApiCodecWriter: FlutterStandardWriter {
   }
 }
 
-private class LegacyCredentialApiCodecReaderWriter: FlutterStandardReaderWriter {
+private class LegacySecretHandlerCodecReaderWriter: FlutterStandardReaderWriter {
   override func reader(with data: Data) -> FlutterStandardReader {
-    return LegacyCredentialApiCodecReader(data: data)
+    return LegacySecretHandlerCodecReader(data: data)
   }
 
   override func writer(with data: NSMutableData) -> FlutterStandardWriter {
-    return LegacyCredentialApiCodecWriter(data: data)
+    return LegacySecretHandlerCodecWriter(data: data)
   }
 }
 
-class LegacyCredentialApiCodec: FlutterStandardMessageCodec {
-  static let shared = LegacyCredentialApiCodec(readerWriter: LegacyCredentialApiCodecReaderWriter())
+class LegacySecretHandlerCodec: FlutterStandardMessageCodec {
+  static let shared = LegacySecretHandlerCodec(readerWriter: LegacySecretHandlerCodecReaderWriter())
 }
 
 /// Generated protocol from Pigeon that represents a handler of messages from Flutter.
-protocol LegacyCredentialApi {
+protocol LegacySecretHandler {
   func fetchLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, completion: @escaping (Result<LegacyDeviceDetails?, Error>) -> Void)
   func deleteLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, completion: @escaping (Result<Void, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
-class LegacyCredentialApiSetup {
-  /// The codec used by LegacyCredentialApi.
-  static var codec: FlutterStandardMessageCodec { LegacyCredentialApiCodec.shared }
-  /// Sets up an instance of `LegacyCredentialApi` to handle messages through the `binaryMessenger`.
-  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: LegacyCredentialApi?) {
-    let fetchLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.fetchLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
+class LegacySecretHandlerSetup {
+  /// The codec used by LegacySecretHandler.
+  static var codec: FlutterStandardMessageCodec { LegacySecretHandlerCodec.shared }
+  /// Sets up an instance of `LegacySecretHandler` to handle messages through the `binaryMessenger`.
+  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: LegacySecretHandler?) {
+    let fetchLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.fetchLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       fetchLegacyDeviceSecretsChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
@@ -463,7 +463,7 @@ class LegacyCredentialApiSetup {
     } else {
       fetchLegacyDeviceSecretsChannel.setMessageHandler(nil)
     }
-    let deleteLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.deleteLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
+    let deleteLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.deleteLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       deleteLegacyDeviceSecretsChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]

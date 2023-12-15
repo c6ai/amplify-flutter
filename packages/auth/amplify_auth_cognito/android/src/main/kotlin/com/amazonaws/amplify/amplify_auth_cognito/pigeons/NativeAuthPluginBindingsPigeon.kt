@@ -396,7 +396,7 @@ interface NativeAuthBridge {
   }
 }
 @Suppress("UNCHECKED_CAST")
-private object LegacyCredentialApiCodec : StandardMessageCodec() {
+private object LegacySecretHandlerCodec : StandardMessageCodec() {
   override fun readValueOfType(type: Byte, buffer: ByteBuffer): Any? {
     return when (type) {
       128.toByte() -> {
@@ -428,20 +428,20 @@ private object LegacyCredentialApiCodec : StandardMessageCodec() {
 }
 
 /** Generated interface from Pigeon that represents a handler of messages from Flutter. */
-interface LegacyCredentialApi {
+interface LegacySecretHandler {
   fun fetchLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, callback: (Result<LegacyDeviceDetails?>) -> Unit)
   fun deleteLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, callback: (Result<Unit>) -> Unit)
 
   companion object {
-    /** The codec used by LegacyCredentialApi. */
+    /** The codec used by LegacySecretHandler. */
     val codec: MessageCodec<Any?> by lazy {
-      LegacyCredentialApiCodec
+      LegacySecretHandlerCodec
     }
-    /** Sets up an instance of `LegacyCredentialApi` to handle messages through the `binaryMessenger`. */
+    /** Sets up an instance of `LegacySecretHandler` to handle messages through the `binaryMessenger`. */
     @Suppress("UNCHECKED_CAST")
-    fun setUp(binaryMessenger: BinaryMessenger, api: LegacyCredentialApi?) {
+    fun setUp(binaryMessenger: BinaryMessenger, api: LegacySecretHandler?) {
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.fetchLegacyDeviceSecrets", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.fetchLegacyDeviceSecrets", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>
@@ -461,7 +461,7 @@ interface LegacyCredentialApi {
         }
       }
       run {
-        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.deleteLegacyDeviceSecrets", codec)
+        val channel = BasicMessageChannel<Any?>(binaryMessenger, "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.deleteLegacyDeviceSecrets", codec)
         if (api != null) {
           channel.setMessageHandler { message, reply ->
             val args = message as List<Any?>

@@ -444,8 +444,8 @@ class NativeAuthBridge {
   }
 }
 
-class _LegacyCredentialApiCodec extends StandardMessageCodec {
-  const _LegacyCredentialApiCodec();
+class _LegacySecretHandlerCodec extends StandardMessageCodec {
+  const _LegacySecretHandlerCodec();
   @override
   void writeValue(WriteBuffer buffer, Object? value) {
     if (value is CognitoUserPoolConfig) {
@@ -472,19 +472,19 @@ class _LegacyCredentialApiCodec extends StandardMessageCodec {
   }
 }
 
-class LegacyCredentialApi {
-  /// Constructor for [LegacyCredentialApi].  The [binaryMessenger] named argument is
+class LegacySecretHandler {
+  /// Constructor for [LegacySecretHandler].  The [binaryMessenger] named argument is
   /// available for dependency injection.  If it is left null, the default
   /// BinaryMessenger will be used which routes to the host platform.
-  LegacyCredentialApi({BinaryMessenger? binaryMessenger})
+  LegacySecretHandler({BinaryMessenger? binaryMessenger})
       : _binaryMessenger = binaryMessenger;
   final BinaryMessenger? _binaryMessenger;
 
-  static const MessageCodec<Object?> codec = _LegacyCredentialApiCodec();
+  static const MessageCodec<Object?> codec = _LegacySecretHandlerCodec();
 
   Future<LegacyDeviceDetails?> fetchLegacyDeviceSecrets(CognitoUserPoolConfig? arg_userPoolConfig) async {
     final BasicMessageChannel<Object?> channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.fetchLegacyDeviceSecrets', codec,
+        'dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.fetchLegacyDeviceSecrets', codec,
         binaryMessenger: _binaryMessenger);
     final List<Object?>? replyList =
         await channel.send(<Object?>[arg_userPoolConfig]) as List<Object?>?;
@@ -506,7 +506,7 @@ class LegacyCredentialApi {
 
   Future<void> deleteLegacyDeviceSecrets(CognitoUserPoolConfig? arg_userPoolConfig) async {
     final BasicMessageChannel<Object?> channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.amplify_auth_cognito.LegacyCredentialApi.deleteLegacyDeviceSecrets', codec,
+        'dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.deleteLegacyDeviceSecrets', codec,
         binaryMessenger: _binaryMessenger);
     final List<Object?>? replyList =
         await channel.send(<Object?>[arg_userPoolConfig]) as List<Object?>?;
