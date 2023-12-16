@@ -23,11 +23,6 @@ abstract interface class LegacyCredentialProvider {
     CognitoUserPoolConfig? userPoolConfig,
   });
 
-  /// Fetches legacy asf device ID if present.
-  Future<String?> fetchLegacyAsfDeviceId({
-    CognitoUserPoolConfig? userPoolConfig,
-  });
-
   /// Deletes legacy credentials if they are present.
   Future<void> deleteLegacyCredentials({
     CognitoUserPoolConfig? userPoolConfig,
@@ -37,11 +32,6 @@ abstract interface class LegacyCredentialProvider {
 
   /// Deletes legacy device secrets if they are present.
   Future<void> deleteLegacyDeviceSecrets({
-    CognitoUserPoolConfig? userPoolConfig,
-  });
-
-  /// Deletes legacy asf device ID if present.
-  Future<void> deleteLegacyAsfDeviceID({
     CognitoUserPoolConfig? userPoolConfig,
   });
 }
@@ -55,14 +45,18 @@ class LegacyDeviceDetails {
     required this.deviceKey,
     required this.deviceGroupKey,
     required this.devicePassword,
+    required this.asfDeviceId,
   });
 
   /// The device key/ID.
-  final String deviceKey;
+  final String? deviceKey;
 
   /// The device group key.
-  final String deviceGroupKey;
+  final String? deviceGroupKey;
 
   /// The device password.
-  final String devicePassword;
+  final String? devicePassword;
+
+  /// The asf device ID.
+  final String? asfDeviceId;
 }

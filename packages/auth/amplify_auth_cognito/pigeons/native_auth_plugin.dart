@@ -40,6 +40,7 @@ abstract class NativeAuthBridge {
     bool preferPrivateSession, // iOS-only
     String? browserPackageName, // Android-only
   );
+  
 
   /// Sign out by presenting [url] and waiting for a response to a URL with
   /// [callbackUrlScheme].
@@ -69,6 +70,15 @@ abstract class NativeAuthBridge {
   /// Clears the legacy credential store data.
   @async
   void clearLegacyCredentials();
+
+    @async
+  LegacyDeviceDetailsSecret? fetchLegacyDeviceSecrets(
+    String? userPoolId,
+    String? appClientId,
+  );
+
+  @async
+  void deleteLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
 }
 
 class NativeUserContextData {
@@ -97,18 +107,9 @@ class CognitoUserPoolConfig {
   String? poolId;
 }
 
-class LegacyDeviceDetails {
+class LegacyDeviceDetailsSecret {
   String? deviceKey;
   String? deviceGroupKey;
   String? devicePassword;
   String? asfDeviceId;
-}
-
-@HostApi()
-abstract class LegacySecretHandler {
-  @async
-  LegacyDeviceDetails? fetchLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
-
-  @async
-  void deleteLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
 }

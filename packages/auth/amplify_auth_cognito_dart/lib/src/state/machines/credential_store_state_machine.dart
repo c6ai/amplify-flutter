@@ -366,6 +366,7 @@ final class CredentialStoreStateMachine
   Future<void> _migrateDeviceSecrets(String username) async {
     final credentialProvider = get<LegacyCredentialProvider>();
     final authConfig = expect<AuthConfiguration>();
+    final userPoolKeys = CognitoUserPoolKeys(authConfig.userPoolConfig!);
     if (credentialProvider == null) return;
     try {
       final legacySecrets = await credentialProvider.fetchLegacyDeviceSecrets(
@@ -377,6 +378,19 @@ final class CredentialStoreStateMachine
         );
         await _deviceRepository.put(username, secrets);
       }
+
+      // Migrate Asf Device ID
+      final legacyDeviceId = await credentialProvider.fetchLegacyDeviceSecrets(
+        userPoolConfig: authConfig.userPoolConfig,
+      );
+      final asfDeviceId = legacyDeviceId?.asfDeviceId;
+      if (asfDeviceId != null) {
+        await _secureStorage.write(
+          key: userPoolKeys[CognitoUserPoolKey.asfDeviceId],
+          value: asfDeviceId,
+        );
+      }
+
     } on Object catch (e, s) {
       logger.error('Error migrating legacy device secrets', e, s);
     } finally {
@@ -390,6 +404,8 @@ final class CredentialStoreStateMachine
     }
   }
 
+  // TODO: UPDATE BY COMBINING INTO MIGRATE DEVICE SECRETS
+
   /// Migrates legacy device secrets.
   Future<void> _migrateAsfDeviceID() async {
     final credentialProvider = get<LegacyCredentialProvider>();
@@ -398,13 +414,14 @@ final class CredentialStoreStateMachine
     if (credentialProvider == null || userPoolConfig == null) return;
     final userPoolKeys = CognitoUserPoolKeys(userPoolConfig);
     try {
-      final legacyDeviceId = await credentialProvider.fetchLegacyAsfDeviceId(
+      final legacyDeviceId = await credentialProvider.fetchLegacyDeviceSecrets(
         userPoolConfig: userPoolConfig,
       );
-      if (legacyDeviceId != null) {
+      final asfDeviceId = legacyDeviceId?.asfDeviceId;
+      if (asfDeviceId != null) {
         await _secureStorage.write(
           key: userPoolKeys[CognitoUserPoolKey.asfDeviceId],
-          value: legacyDeviceId,
+          value: asfDeviceId,
         );
       }
     } on Object catch (e, s) {

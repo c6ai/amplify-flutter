@@ -4,7 +4,9 @@
 // ignore_for_file: implementation_imports, invalid_use_of_internal_member
 
 import 'package:amplify_auth_cognito/src/credentials/legacy_credential_store_data_extension.dart';
-import 'package:amplify_auth_cognito/src/native_auth_plugin.g.dart' as auth_cognito;
+import 'package:amplify_auth_cognito/src/credentials/legacy_device_details_extension.dart';
+import 'package:amplify_auth_cognito/src/native_auth_plugin.g.dart'
+    as auth_cognito;
 import 'package:amplify_auth_cognito_dart/src/credentials/legacy_credential_provider.dart';
 import 'package:amplify_auth_cognito_dart/src/state/cognito_state_machine.dart';
 import 'package:amplify_auth_cognito_dart/src/state/state.dart';
@@ -49,9 +51,12 @@ class LegacyCredentialProviderAndroid implements LegacyCredentialProvider {
   @override
   Future<LegacyDeviceDetails?> fetchLegacyDeviceSecrets({
     CognitoUserPoolConfig? userPoolConfig,
-  }) {
-    // TODO: implement fetchLegacyDeviceSecrets
-    throw UnimplementedError();
+  }) async {
+    final bridge = _stateMachine.expect<auth_cognito.NativeAuthBridge>();
+    final device = await bridge.fetchLegacyDeviceSecrets(
+        userPoolConfig?.poolId, userPoolConfig?.appClientId,);
+
+    return device?.toLegacyDeviceDetails();
   }
 
   @override
@@ -62,19 +67,4 @@ class LegacyCredentialProviderAndroid implements LegacyCredentialProvider {
     throw UnimplementedError();
   }
 
-  @override
-  Future<String?> fetchLegacyAsfDeviceId({
-    CognitoUserPoolConfig? userPoolConfig,
-  }) {
-    // TODO: implement fetchLegacyAsfDeviceId
-    throw UnimplementedError();
-  }
-
-  @override
-  Future<void> deleteLegacyAsfDeviceID({
-    CognitoUserPoolConfig? userPoolConfig,
-  }) {
-    // TODO: implement deleteLegacyAsfDeviceID
-    throw UnimplementedError();
-  }
 }

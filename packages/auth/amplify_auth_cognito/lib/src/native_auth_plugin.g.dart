@@ -149,8 +149,8 @@ class CognitoUserPoolConfig {
   }
 }
 
-class LegacyDeviceDetails {
-  LegacyDeviceDetails({
+class LegacyDeviceDetailsSecret {
+  LegacyDeviceDetailsSecret({
     this.deviceKey,
     this.deviceGroupKey,
     this.devicePassword,
@@ -174,9 +174,9 @@ class LegacyDeviceDetails {
     ];
   }
 
-  static LegacyDeviceDetails decode(Object result) {
+  static LegacyDeviceDetailsSecret decode(Object result) {
     result as List<Object?>;
-    return LegacyDeviceDetails(
+    return LegacyDeviceDetailsSecret(
       deviceKey: result[0] as String?,
       deviceGroupKey: result[1] as String?,
       devicePassword: result[2] as String?,
@@ -220,11 +220,17 @@ class _NativeAuthBridgeCodec extends StandardMessageCodec {
   const _NativeAuthBridgeCodec();
   @override
   void writeValue(WriteBuffer buffer, Object? value) {
-    if (value is LegacyCredentialStoreData) {
+    if (value is CognitoUserPoolConfig) {
       buffer.putUint8(128);
       writeValue(buffer, value.encode());
-    } else if (value is NativeUserContextData) {
+    } else if (value is LegacyCredentialStoreData) {
       buffer.putUint8(129);
+      writeValue(buffer, value.encode());
+    } else if (value is LegacyDeviceDetailsSecret) {
+      buffer.putUint8(130);
+      writeValue(buffer, value.encode());
+    } else if (value is NativeUserContextData) {
+      buffer.putUint8(131);
       writeValue(buffer, value.encode());
     } else {
       super.writeValue(buffer, value);
@@ -235,8 +241,12 @@ class _NativeAuthBridgeCodec extends StandardMessageCodec {
   Object? readValueOfType(int type, ReadBuffer buffer) {
     switch (type) {
       case 128: 
-        return LegacyCredentialStoreData.decode(readValue(buffer)!);
+        return CognitoUserPoolConfig.decode(readValue(buffer)!);
       case 129: 
+        return LegacyCredentialStoreData.decode(readValue(buffer)!);
+      case 130: 
+        return LegacyDeviceDetailsSecret.decode(readValue(buffer)!);
+      case 131: 
         return NativeUserContextData.decode(readValue(buffer)!);
       default:
         return super.readValueOfType(type, buffer);
@@ -442,52 +452,13 @@ class NativeAuthBridge {
       return;
     }
   }
-}
 
-class _LegacySecretHandlerCodec extends StandardMessageCodec {
-  const _LegacySecretHandlerCodec();
-  @override
-  void writeValue(WriteBuffer buffer, Object? value) {
-    if (value is CognitoUserPoolConfig) {
-      buffer.putUint8(128);
-      writeValue(buffer, value.encode());
-    } else if (value is LegacyDeviceDetails) {
-      buffer.putUint8(129);
-      writeValue(buffer, value.encode());
-    } else {
-      super.writeValue(buffer, value);
-    }
-  }
-
-  @override
-  Object? readValueOfType(int type, ReadBuffer buffer) {
-    switch (type) {
-      case 128: 
-        return CognitoUserPoolConfig.decode(readValue(buffer)!);
-      case 129: 
-        return LegacyDeviceDetails.decode(readValue(buffer)!);
-      default:
-        return super.readValueOfType(type, buffer);
-    }
-  }
-}
-
-class LegacySecretHandler {
-  /// Constructor for [LegacySecretHandler].  The [binaryMessenger] named argument is
-  /// available for dependency injection.  If it is left null, the default
-  /// BinaryMessenger will be used which routes to the host platform.
-  LegacySecretHandler({BinaryMessenger? binaryMessenger})
-      : _binaryMessenger = binaryMessenger;
-  final BinaryMessenger? _binaryMessenger;
-
-  static const MessageCodec<Object?> codec = _LegacySecretHandlerCodec();
-
-  Future<LegacyDeviceDetails?> fetchLegacyDeviceSecrets(CognitoUserPoolConfig? arg_userPoolConfig) async {
+  Future<LegacyDeviceDetailsSecret?> fetchLegacyDeviceSecrets(String? arg_userPoolId, String? arg_appClientId) async {
     final BasicMessageChannel<Object?> channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.fetchLegacyDeviceSecrets', codec,
+        'dev.flutter.pigeon.amplify_auth_cognito.NativeAuthBridge.fetchLegacyDeviceSecrets', codec,
         binaryMessenger: _binaryMessenger);
     final List<Object?>? replyList =
-        await channel.send(<Object?>[arg_userPoolConfig]) as List<Object?>?;
+        await channel.send(<Object?>[arg_userPoolId, arg_appClientId]) as List<Object?>?;
     if (replyList == null) {
       throw PlatformException(
         code: 'channel-error',
@@ -500,13 +471,13 @@ class LegacySecretHandler {
         details: replyList[2],
       );
     } else {
-      return (replyList[0] as LegacyDeviceDetails?);
+      return (replyList[0] as LegacyDeviceDetailsSecret?);
     }
   }
 
   Future<void> deleteLegacyDeviceSecrets(CognitoUserPoolConfig? arg_userPoolConfig) async {
     final BasicMessageChannel<Object?> channel = BasicMessageChannel<Object?>(
-        'dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.deleteLegacyDeviceSecrets', codec,
+        'dev.flutter.pigeon.amplify_auth_cognito.NativeAuthBridge.deleteLegacyDeviceSecrets', codec,
         binaryMessenger: _binaryMessenger);
     final List<Object?>? replyList =
         await channel.send(<Object?>[arg_userPoolConfig]) as List<Object?>?;

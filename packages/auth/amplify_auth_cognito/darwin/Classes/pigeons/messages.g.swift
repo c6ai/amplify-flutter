@@ -156,19 +156,19 @@ struct CognitoUserPoolConfig {
 }
 
 /// Generated class from Pigeon that represents data sent in messages.
-struct LegacyDeviceDetails {
+struct LegacyDeviceDetailsSecret {
   var deviceKey: String? = nil
   var deviceGroupKey: String? = nil
   var devicePassword: String? = nil
   var asfDeviceId: String? = nil
 
-  static func fromList(_ list: [Any?]) -> LegacyDeviceDetails? {
+  static func fromList(_ list: [Any?]) -> LegacyDeviceDetailsSecret? {
     let deviceKey: String? = nilOrValue(list[0])
     let deviceGroupKey: String? = nilOrValue(list[1])
     let devicePassword: String? = nilOrValue(list[2])
     let asfDeviceId: String? = nilOrValue(list[3])
 
-    return LegacyDeviceDetails(
+    return LegacyDeviceDetailsSecret(
       deviceKey: deviceKey,
       deviceGroupKey: deviceGroupKey,
       devicePassword: devicePassword,
@@ -205,8 +205,12 @@ private class NativeAuthBridgeCodecReader: FlutterStandardReader {
   override func readValue(ofType type: UInt8) -> Any? {
     switch type {
       case 128:
-        return LegacyCredentialStoreData.fromList(self.readValue() as! [Any?])
+        return CognitoUserPoolConfig.fromList(self.readValue() as! [Any?])
       case 129:
+        return LegacyCredentialStoreData.fromList(self.readValue() as! [Any?])
+      case 130:
+        return LegacyDeviceDetailsSecret.fromList(self.readValue() as! [Any?])
+      case 131:
         return NativeUserContextData.fromList(self.readValue() as! [Any?])
       default:
         return super.readValue(ofType: type)
@@ -216,11 +220,17 @@ private class NativeAuthBridgeCodecReader: FlutterStandardReader {
 
 private class NativeAuthBridgeCodecWriter: FlutterStandardWriter {
   override func writeValue(_ value: Any) {
-    if let value = value as? LegacyCredentialStoreData {
+    if let value = value as? CognitoUserPoolConfig {
       super.writeByte(128)
       super.writeValue(value.toList())
-    } else if let value = value as? NativeUserContextData {
+    } else if let value = value as? LegacyCredentialStoreData {
       super.writeByte(129)
+      super.writeValue(value.toList())
+    } else if let value = value as? LegacyDeviceDetailsSecret {
+      super.writeByte(130)
+      super.writeValue(value.toList())
+    } else if let value = value as? NativeUserContextData {
+      super.writeByte(131)
       super.writeValue(value.toList())
     } else {
       super.writeValue(value)
@@ -261,6 +271,8 @@ protocol NativeAuthBridge {
   func getLegacyCredentials(identityPoolId: String?, appClientId: String?, completion: @escaping (Result<LegacyCredentialStoreData, Error>) -> Void)
   /// Clears the legacy credential store data.
   func clearLegacyCredentials(completion: @escaping (Result<Void, Error>) -> Void)
+  func fetchLegacyDeviceSecrets(userPoolId: String?, appClientId: String?, completion: @escaping (Result<LegacyDeviceDetailsSecret?, Error>) -> Void)
+  func deleteLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, completion: @escaping (Result<Void, Error>) -> Void)
 }
 
 /// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
@@ -391,67 +403,13 @@ class NativeAuthBridgeSetup {
     } else {
       clearLegacyCredentialsChannel.setMessageHandler(nil)
     }
-  }
-}
-private class LegacySecretHandlerCodecReader: FlutterStandardReader {
-  override func readValue(ofType type: UInt8) -> Any? {
-    switch type {
-      case 128:
-        return CognitoUserPoolConfig.fromList(self.readValue() as! [Any?])
-      case 129:
-        return LegacyDeviceDetails.fromList(self.readValue() as! [Any?])
-      default:
-        return super.readValue(ofType: type)
-    }
-  }
-}
-
-private class LegacySecretHandlerCodecWriter: FlutterStandardWriter {
-  override func writeValue(_ value: Any) {
-    if let value = value as? CognitoUserPoolConfig {
-      super.writeByte(128)
-      super.writeValue(value.toList())
-    } else if let value = value as? LegacyDeviceDetails {
-      super.writeByte(129)
-      super.writeValue(value.toList())
-    } else {
-      super.writeValue(value)
-    }
-  }
-}
-
-private class LegacySecretHandlerCodecReaderWriter: FlutterStandardReaderWriter {
-  override func reader(with data: Data) -> FlutterStandardReader {
-    return LegacySecretHandlerCodecReader(data: data)
-  }
-
-  override func writer(with data: NSMutableData) -> FlutterStandardWriter {
-    return LegacySecretHandlerCodecWriter(data: data)
-  }
-}
-
-class LegacySecretHandlerCodec: FlutterStandardMessageCodec {
-  static let shared = LegacySecretHandlerCodec(readerWriter: LegacySecretHandlerCodecReaderWriter())
-}
-
-/// Generated protocol from Pigeon that represents a handler of messages from Flutter.
-protocol LegacySecretHandler {
-  func fetchLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, completion: @escaping (Result<LegacyDeviceDetails?, Error>) -> Void)
-  func deleteLegacyDeviceSecrets(userPoolConfig: CognitoUserPoolConfig?, completion: @escaping (Result<Void, Error>) -> Void)
-}
-
-/// Generated setup class from Pigeon to handle messages through the `binaryMessenger`.
-class LegacySecretHandlerSetup {
-  /// The codec used by LegacySecretHandler.
-  static var codec: FlutterStandardMessageCodec { LegacySecretHandlerCodec.shared }
-  /// Sets up an instance of `LegacySecretHandler` to handle messages through the `binaryMessenger`.
-  static func setUp(binaryMessenger: FlutterBinaryMessenger, api: LegacySecretHandler?) {
-    let fetchLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.fetchLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
+    let fetchLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.NativeAuthBridge.fetchLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       fetchLegacyDeviceSecretsChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]
-        let userPoolConfigArg: CognitoUserPoolConfig? = nilOrValue(args[0])
-        api.fetchLegacyDeviceSecrets(userPoolConfig: userPoolConfigArg) { result in
+        let userPoolIdArg: String? = nilOrValue(args[0])
+        let appClientIdArg: String? = nilOrValue(args[1])
+        api.fetchLegacyDeviceSecrets(userPoolId: userPoolIdArg, appClientId: appClientIdArg) { result in
           switch result {
             case .success(let res):
               reply(wrapResult(res))
@@ -463,7 +421,7 @@ class LegacySecretHandlerSetup {
     } else {
       fetchLegacyDeviceSecretsChannel.setMessageHandler(nil)
     }
-    let deleteLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.LegacySecretHandler.deleteLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
+    let deleteLegacyDeviceSecretsChannel = FlutterBasicMessageChannel(name: "dev.flutter.pigeon.amplify_auth_cognito.NativeAuthBridge.deleteLegacyDeviceSecrets", binaryMessenger: binaryMessenger, codec: codec)
     if let api = api {
       deleteLegacyDeviceSecretsChannel.setMessageHandler { message, reply in
         let args = message as! [Any?]

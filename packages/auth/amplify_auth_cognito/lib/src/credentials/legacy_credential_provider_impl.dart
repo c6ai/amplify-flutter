@@ -82,23 +82,4 @@ class LegacyCredentialProviderImpl implements LegacyCredentialProvider {
     );
   }
 
-  @override
-  Future<String?> fetchLegacyAsfDeviceId({
-    CognitoUserPoolConfig? userPoolConfig,
-  }) async {
-    if (_instance == null) return null;
-    return _instance!.fetchLegacyAsfDeviceId(
-      userPoolConfig: userPoolConfig,
-    );
-  }
-
-  @override
-  Future<void> deleteLegacyAsfDeviceID({
-    CognitoUserPoolConfig? userPoolConfig,
-  }) async {
-    if (_instance == null) return;
-    return _instance!.deleteLegacyAsfDeviceID(
-      userPoolConfig: userPoolConfig,
-    );
-  }
 }
