@@ -63,8 +63,8 @@ class LegacyCredentialProviderAndroid implements LegacyCredentialProvider {
   Future<void> deleteLegacyDeviceSecrets({
     CognitoUserPoolConfig? userPoolConfig,
   }) {
-    // TODO: implement deleteLegacyDeviceSecrets
-    throw UnimplementedError();
+    final bridge = _stateMachine.expect<auth_cognito.NativeAuthBridge>();
+    return bridge.deleteLegacyDeviceSecrets(userPoolConfig as auth_cognito.CognitoUserPoolConfig?);
   }
 
 }

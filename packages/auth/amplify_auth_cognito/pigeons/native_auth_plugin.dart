@@ -71,12 +71,14 @@ abstract class NativeAuthBridge {
   @async
   void clearLegacyCredentials();
 
-    @async
+  /// Fetch legacy device secrets stored by native SDKs.
+  @async
   LegacyDeviceDetailsSecret? fetchLegacyDeviceSecrets(
     String? userPoolId,
     String? appClientId,
   );
 
+  /// Clears the legacy device secrets.
   @async
   void deleteLegacyDeviceSecrets(CognitoUserPoolConfig? userPoolConfig);
 }
