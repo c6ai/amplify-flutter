@@ -386,7 +386,6 @@ final class CredentialStoreStateMachine
           value: asfDeviceId,
         );
       }
-
     } on Object catch (e, s) {
       logger.error('Error migrating legacy device secrets', e, s);
     } finally {

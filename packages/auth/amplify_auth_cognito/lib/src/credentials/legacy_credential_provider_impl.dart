@@ -81,5 +81,4 @@ class LegacyCredentialProviderImpl implements LegacyCredentialProvider {
       userPoolConfig: userPoolConfig,
     );
   }
-
 }

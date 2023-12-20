@@ -40,7 +40,6 @@ abstract class NativeAuthBridge {
     bool preferPrivateSession, // iOS-only
     String? browserPackageName, // Android-only
   );
-  
 
   /// Sign out by presenting [url] and waiting for a response to a URL with
   /// [callbackUrlScheme].
@@ -105,6 +104,7 @@ class LegacyCredentialStoreData {
   String? refreshToken;
   String? idToken;
 }
+
 class CognitoUserPoolConfig {
   String? poolId;
 }
