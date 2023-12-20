@@ -327,7 +327,6 @@ final class CredentialStoreStateMachine
     if (username != null) {
       await _migrateDeviceSecrets(username);
     }
-    await _migrateAsfDeviceID();
     await _updateVersion(CredentialStoreVersion.v1);
   }
 
@@ -380,10 +379,7 @@ final class CredentialStoreStateMachine
       }
 
       // Migrate Asf Device ID
-      final legacyDeviceId = await credentialProvider.fetchLegacyDeviceSecrets(
-        userPoolConfig: authConfig.userPoolConfig,
-      );
-      final asfDeviceId = legacyDeviceId?.asfDeviceId;
+      final asfDeviceId = legacySecrets?.asfDeviceId;
       if (asfDeviceId != null) {
         await _secureStorage.write(
           key: userPoolKeys[CognitoUserPoolKey.asfDeviceId],
@@ -400,39 +396,6 @@ final class CredentialStoreStateMachine
         );
       } on Object catch (e, s) {
         logger.error('Error clearing legacy device secrets', e, s);
-      }
-    }
-  }
-
-  // TODO: UPDATE BY COMBINING INTO MIGRATE DEVICE SECRETS
-
-  /// Migrates legacy device secrets.
-  Future<void> _migrateAsfDeviceID() async {
-    final credentialProvider = get<LegacyCredentialProvider>();
-    final authConfig = expect<AuthConfiguration>();
-    final userPoolConfig = authConfig.userPoolConfig;
-    if (credentialProvider == null || userPoolConfig == null) return;
-    final userPoolKeys = CognitoUserPoolKeys(userPoolConfig);
-    try {
-      final legacyDeviceId = await credentialProvider.fetchLegacyDeviceSecrets(
-        userPoolConfig: userPoolConfig,
-      );
-      final asfDeviceId = legacyDeviceId?.asfDeviceId;
-      if (asfDeviceId != null) {
-        await _secureStorage.write(
-          key: userPoolKeys[CognitoUserPoolKey.asfDeviceId],
-          value: asfDeviceId,
-        );
-      }
-    } on Object catch (e, s) {
-      logger.error('Error migrating legacy ASF device ID', e, s);
-    } finally {
-      try {
-        await _secureStorage.delete(
-          key: userPoolKeys[CognitoUserPoolKey.asfDeviceId],
-        );
-      } on Object catch (e, s) {
-        logger.error('Error clearing legacy ASF device ID', e, s);
       }
     }
   }

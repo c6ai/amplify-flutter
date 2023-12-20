@@ -55,7 +55,6 @@ class LegacyCredentialProviderAndroid implements LegacyCredentialProvider {
     final bridge = _stateMachine.expect<auth_cognito.NativeAuthBridge>();
     final device = await bridge.fetchLegacyDeviceSecrets(
         userPoolConfig?.poolId, userPoolConfig?.appClientId,);
-
     return device?.toLegacyDeviceDetails();
   }
 
