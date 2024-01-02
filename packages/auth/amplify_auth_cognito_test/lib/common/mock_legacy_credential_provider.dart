@@ -33,13 +33,13 @@ class MockLegacyCredentialProvider implements LegacyCredentialProvider {
 
   @override
   Future<void> deleteLegacyDeviceSecrets(
-      {CognitoUserPoolConfig? userPoolConfig}) async {
+      {CognitoUserPoolConfig? userPoolConfig,}) async {
     return;
   }
 
   @override
   Future<LegacyDeviceDetails?> fetchLegacyDeviceSecrets(
-      {CognitoUserPoolConfig? userPoolConfig}) async {
+      {CognitoUserPoolConfig? userPoolConfig,}) async {
     return null;
   }
 }
